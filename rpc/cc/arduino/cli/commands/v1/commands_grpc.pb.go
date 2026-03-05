@@ -62,6 +62,10 @@ const (
 	ArduinoCoreService_ListProgrammersAvailableForUpload_FullMethodName = "/cc.arduino.cli.commands.v1.ArduinoCoreService/ListProgrammersAvailableForUpload"
 	ArduinoCoreService_BurnBootloader_FullMethodName                    = "/cc.arduino.cli.commands.v1.ArduinoCoreService/BurnBootloader"
 	ArduinoCoreService_PlatformSearch_FullMethodName                    = "/cc.arduino.cli.commands.v1.ArduinoCoreService/PlatformSearch"
+	ArduinoCoreService_ToolInstall_FullMethodName                       = "/cc.arduino.cli.commands.v1.ArduinoCoreService/ToolInstall"
+	ArduinoCoreService_ToolDownload_FullMethodName                      = "/cc.arduino.cli.commands.v1.ArduinoCoreService/ToolDownload"
+	ArduinoCoreService_ToolUninstall_FullMethodName                     = "/cc.arduino.cli.commands.v1.ArduinoCoreService/ToolUninstall"
+	ArduinoCoreService_ToolList_FullMethodName                          = "/cc.arduino.cli.commands.v1.ArduinoCoreService/ToolList"
 	ArduinoCoreService_LibraryDownload_FullMethodName                   = "/cc.arduino.cli.commands.v1.ArduinoCoreService/LibraryDownload"
 	ArduinoCoreService_LibraryInstall_FullMethodName                    = "/cc.arduino.cli.commands.v1.ArduinoCoreService/LibraryInstall"
 	ArduinoCoreService_LibraryUpgrade_FullMethodName                    = "/cc.arduino.cli.commands.v1.ArduinoCoreService/LibraryUpgrade"
@@ -158,6 +162,15 @@ type ArduinoCoreServiceClient interface {
 	BurnBootloader(ctx context.Context, in *BurnBootloaderRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[BurnBootloaderResponse], error)
 	// Search for a platform in the platforms indexes.
 	PlatformSearch(ctx context.Context, in *PlatformSearchRequest, opts ...grpc.CallOption) (*PlatformSearchResponse, error)
+	// Download and install a tool.
+	ToolInstall(ctx context.Context, in *ToolInstallRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ToolInstallResponse], error)
+	// Download a tool to the `staging/packages` subdirectory of the data
+	// directory.
+	ToolDownload(ctx context.Context, in *ToolDownloadRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ToolDownloadResponse], error)
+	// Uninstall a tool.
+	ToolUninstall(ctx context.Context, in *ToolUninstallRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ToolUninstallResponse], error)
+	// List the installed tools.
+	ToolList(ctx context.Context, in *ToolListRequest, opts ...grpc.CallOption) (*ToolListResponse, error)
 	// Download the archive file of an Arduino library in the libraries index to
 	// the staging directory.
 	LibraryDownload(ctx context.Context, in *LibraryDownloadRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LibraryDownloadResponse], error)
@@ -604,9 +617,76 @@ func (c *arduinoCoreServiceClient) PlatformSearch(ctx context.Context, in *Platf
 	return out, nil
 }
 
+func (c *arduinoCoreServiceClient) ToolInstall(ctx context.Context, in *ToolInstallRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ToolInstallResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[12], ArduinoCoreService_ToolInstall_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[ToolInstallRequest, ToolInstallResponse]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ArduinoCoreService_ToolInstallClient = grpc.ServerStreamingClient[ToolInstallResponse]
+
+func (c *arduinoCoreServiceClient) ToolDownload(ctx context.Context, in *ToolDownloadRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ToolDownloadResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[13], ArduinoCoreService_ToolDownload_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[ToolDownloadRequest, ToolDownloadResponse]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ArduinoCoreService_ToolDownloadClient = grpc.ServerStreamingClient[ToolDownloadResponse]
+
+func (c *arduinoCoreServiceClient) ToolUninstall(ctx context.Context, in *ToolUninstallRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ToolUninstallResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[14], ArduinoCoreService_ToolUninstall_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[ToolUninstallRequest, ToolUninstallResponse]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ArduinoCoreService_ToolUninstallClient = grpc.ServerStreamingClient[ToolUninstallResponse]
+
+func (c *arduinoCoreServiceClient) ToolList(ctx context.Context, in *ToolListRequest, opts ...grpc.CallOption) (*ToolListResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ToolListResponse)
+	err := c.cc.Invoke(ctx, ArduinoCoreService_ToolList_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *arduinoCoreServiceClient) LibraryDownload(ctx context.Context, in *LibraryDownloadRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LibraryDownloadResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[12], ArduinoCoreService_LibraryDownload_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[15], ArduinoCoreService_LibraryDownload_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -625,7 +705,7 @@ type ArduinoCoreService_LibraryDownloadClient = grpc.ServerStreamingClient[Libra
 
 func (c *arduinoCoreServiceClient) LibraryInstall(ctx context.Context, in *LibraryInstallRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LibraryInstallResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[13], ArduinoCoreService_LibraryInstall_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[16], ArduinoCoreService_LibraryInstall_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -644,7 +724,7 @@ type ArduinoCoreService_LibraryInstallClient = grpc.ServerStreamingClient[Librar
 
 func (c *arduinoCoreServiceClient) LibraryUpgrade(ctx context.Context, in *LibraryUpgradeRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LibraryUpgradeResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[14], ArduinoCoreService_LibraryUpgrade_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[17], ArduinoCoreService_LibraryUpgrade_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -663,7 +743,7 @@ type ArduinoCoreService_LibraryUpgradeClient = grpc.ServerStreamingClient[Librar
 
 func (c *arduinoCoreServiceClient) ZipLibraryInstall(ctx context.Context, in *ZipLibraryInstallRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[ZipLibraryInstallResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[15], ArduinoCoreService_ZipLibraryInstall_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[18], ArduinoCoreService_ZipLibraryInstall_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -682,7 +762,7 @@ type ArduinoCoreService_ZipLibraryInstallClient = grpc.ServerStreamingClient[Zip
 
 func (c *arduinoCoreServiceClient) GitLibraryInstall(ctx context.Context, in *GitLibraryInstallRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[GitLibraryInstallResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[16], ArduinoCoreService_GitLibraryInstall_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[19], ArduinoCoreService_GitLibraryInstall_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -701,7 +781,7 @@ type ArduinoCoreService_GitLibraryInstallClient = grpc.ServerStreamingClient[Git
 
 func (c *arduinoCoreServiceClient) LibraryUninstall(ctx context.Context, in *LibraryUninstallRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LibraryUninstallResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[17], ArduinoCoreService_LibraryUninstall_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[20], ArduinoCoreService_LibraryUninstall_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -720,7 +800,7 @@ type ArduinoCoreService_LibraryUninstallClient = grpc.ServerStreamingClient[Libr
 
 func (c *arduinoCoreServiceClient) LibraryUpgradeAll(ctx context.Context, in *LibraryUpgradeAllRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[LibraryUpgradeAllResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[18], ArduinoCoreService_LibraryUpgradeAll_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[21], ArduinoCoreService_LibraryUpgradeAll_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -769,7 +849,7 @@ func (c *arduinoCoreServiceClient) LibraryList(ctx context.Context, in *LibraryL
 
 func (c *arduinoCoreServiceClient) Monitor(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[MonitorRequest, MonitorResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[19], ArduinoCoreService_Monitor_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[22], ArduinoCoreService_Monitor_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -792,7 +872,7 @@ func (c *arduinoCoreServiceClient) EnumerateMonitorPortSettings(ctx context.Cont
 
 func (c *arduinoCoreServiceClient) Debug(ctx context.Context, opts ...grpc.CallOption) (grpc.BidiStreamingClient[DebugRequest, DebugResponse], error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[20], ArduinoCoreService_Debug_FullMethodName, cOpts...)
+	stream, err := c.cc.NewStream(ctx, &ArduinoCoreService_ServiceDesc.Streams[23], ArduinoCoreService_Debug_FullMethodName, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1019,6 +1099,15 @@ type ArduinoCoreServiceServer interface {
 	BurnBootloader(*BurnBootloaderRequest, grpc.ServerStreamingServer[BurnBootloaderResponse]) error
 	// Search for a platform in the platforms indexes.
 	PlatformSearch(context.Context, *PlatformSearchRequest) (*PlatformSearchResponse, error)
+	// Download and install a tool.
+	ToolInstall(*ToolInstallRequest, grpc.ServerStreamingServer[ToolInstallResponse]) error
+	// Download a tool to the `staging/packages` subdirectory of the data
+	// directory.
+	ToolDownload(*ToolDownloadRequest, grpc.ServerStreamingServer[ToolDownloadResponse]) error
+	// Uninstall a tool.
+	ToolUninstall(*ToolUninstallRequest, grpc.ServerStreamingServer[ToolUninstallResponse]) error
+	// List the installed tools.
+	ToolList(context.Context, *ToolListRequest) (*ToolListResponse, error)
 	// Download the archive file of an Arduino library in the libraries index to
 	// the staging directory.
 	LibraryDownload(*LibraryDownloadRequest, grpc.ServerStreamingServer[LibraryDownloadResponse]) error
@@ -1167,6 +1256,18 @@ func (UnimplementedArduinoCoreServiceServer) BurnBootloader(*BurnBootloaderReque
 }
 func (UnimplementedArduinoCoreServiceServer) PlatformSearch(context.Context, *PlatformSearchRequest) (*PlatformSearchResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method PlatformSearch not implemented")
+}
+func (UnimplementedArduinoCoreServiceServer) ToolInstall(*ToolInstallRequest, grpc.ServerStreamingServer[ToolInstallResponse]) error {
+	return status.Errorf(codes.Unimplemented, "method ToolInstall not implemented")
+}
+func (UnimplementedArduinoCoreServiceServer) ToolDownload(*ToolDownloadRequest, grpc.ServerStreamingServer[ToolDownloadResponse]) error {
+	return status.Errorf(codes.Unimplemented, "method ToolDownload not implemented")
+}
+func (UnimplementedArduinoCoreServiceServer) ToolUninstall(*ToolUninstallRequest, grpc.ServerStreamingServer[ToolUninstallResponse]) error {
+	return status.Errorf(codes.Unimplemented, "method ToolUninstall not implemented")
+}
+func (UnimplementedArduinoCoreServiceServer) ToolList(context.Context, *ToolListRequest) (*ToolListResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ToolList not implemented")
 }
 func (UnimplementedArduinoCoreServiceServer) LibraryDownload(*LibraryDownloadRequest, grpc.ServerStreamingServer[LibraryDownloadResponse]) error {
 	return status.Errorf(codes.Unimplemented, "method LibraryDownload not implemented")
@@ -1675,6 +1776,57 @@ func _ArduinoCoreService_PlatformSearch_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ArduinoCoreService_ToolInstall_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(ToolInstallRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(ArduinoCoreServiceServer).ToolInstall(m, &grpc.GenericServerStream[ToolInstallRequest, ToolInstallResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ArduinoCoreService_ToolInstallServer = grpc.ServerStreamingServer[ToolInstallResponse]
+
+func _ArduinoCoreService_ToolDownload_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(ToolDownloadRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(ArduinoCoreServiceServer).ToolDownload(m, &grpc.GenericServerStream[ToolDownloadRequest, ToolDownloadResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ArduinoCoreService_ToolDownloadServer = grpc.ServerStreamingServer[ToolDownloadResponse]
+
+func _ArduinoCoreService_ToolUninstall_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(ToolUninstallRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(ArduinoCoreServiceServer).ToolUninstall(m, &grpc.GenericServerStream[ToolUninstallRequest, ToolUninstallResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type ArduinoCoreService_ToolUninstallServer = grpc.ServerStreamingServer[ToolUninstallResponse]
+
+func _ArduinoCoreService_ToolList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ToolListRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ArduinoCoreServiceServer).ToolList(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ArduinoCoreService_ToolList_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ArduinoCoreServiceServer).ToolList(ctx, req.(*ToolListRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ArduinoCoreService_LibraryDownload_Handler(srv interface{}, stream grpc.ServerStream) error {
 	m := new(LibraryDownloadRequest)
 	if err := stream.RecvMsg(m); err != nil {
@@ -2176,6 +2328,10 @@ var ArduinoCoreService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ArduinoCoreService_PlatformSearch_Handler,
 		},
 		{
+			MethodName: "ToolList",
+			Handler:    _ArduinoCoreService_ToolList_Handler,
+		},
+		{
 			MethodName: "LibraryResolveDependencies",
 			Handler:    _ArduinoCoreService_LibraryResolveDependencies_Handler,
 		},
@@ -2311,6 +2467,21 @@ var ArduinoCoreService_ServiceDesc = grpc.ServiceDesc{
 		{
 			StreamName:    "BurnBootloader",
 			Handler:       _ArduinoCoreService_BurnBootloader_Handler,
+			ServerStreams: true,
+		},
+		{
+			StreamName:    "ToolInstall",
+			Handler:       _ArduinoCoreService_ToolInstall_Handler,
+			ServerStreams: true,
+		},
+		{
+			StreamName:    "ToolDownload",
+			Handler:       _ArduinoCoreService_ToolDownload_Handler,
+			ServerStreams: true,
+		},
+		{
+			StreamName:    "ToolUninstall",
+			Handler:       _ArduinoCoreService_ToolUninstall_Handler,
 			ServerStreams: true,
 		},
 		{

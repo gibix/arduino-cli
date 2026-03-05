@@ -26,6 +26,7 @@ import "cc/arduino/cli/commands/v1/debug.proto";
 import "cc/arduino/cli/commands/v1/lib.proto";
 import "cc/arduino/cli/commands/v1/monitor.proto";
 import "cc/arduino/cli/commands/v1/settings.proto";
+import "cc/arduino/cli/commands/v1/tool.proto";
 import "cc/arduino/cli/commands/v1/upload.proto";
 import "google/rpc/status.proto";
 
@@ -119,6 +120,19 @@ service ArduinoCoreService {
 
   // Search for a platform in the platforms indexes.
   rpc PlatformSearch(PlatformSearchRequest) returns (PlatformSearchResponse);
+
+  // Download and install a tool.
+  rpc ToolInstall(ToolInstallRequest) returns (stream ToolInstallResponse);
+
+  // Download a tool to the `staging/packages` subdirectory of the data
+  // directory.
+  rpc ToolDownload(ToolDownloadRequest) returns (stream ToolDownloadResponse);
+
+  // Uninstall a tool.
+  rpc ToolUninstall(ToolUninstallRequest) returns (stream ToolUninstallResponse);
+
+  // List the installed tools.
+  rpc ToolList(ToolListRequest) returns (ToolListResponse);
 
   // Download the archive file of an Arduino library in the libraries index to
   // the staging directory.
