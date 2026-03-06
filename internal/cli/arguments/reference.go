@@ -127,3 +127,53 @@ func ParseReference(ctx context.Context, srv rpc.ArduinoCoreServiceServer, arg s
 	ret.Architecture = toks[1]
 	return ret, nil
 }
+
+// ParseToolReferences is a convenient wrapper that operates on a slice of strings and
+// calls ParseToolReference for each of them. It returns at the first invalid argument.
+func ParseToolReferences(args []string) ([]*Reference, error) {
+	ret := []*Reference{}
+	for _, arg := range args {
+		reference, err := ParseToolReference(arg)
+		if err != nil {
+			return nil, err
+		}
+		ret = append(ret, reference)
+	}
+	return ret, nil
+}
+
+// ParseToolReference parses a tool reference string in the format PACKAGER:TOOL[@VERSION]
+// and returns a Reference object. Unlike ParseReference, this does not perform any
+// platform search validation.
+func ParseToolReference(arg string) (*Reference, error) {
+	ret := &Reference{}
+	if arg == "" {
+		return nil, errors.New(i18n.Tr("invalid empty tool argument"))
+	}
+
+	toks := strings.SplitN(arg, "@", 2)
+	if toks[0] == "" {
+		return nil, errors.New(i18n.Tr("invalid empty tool reference '%s'", arg))
+	}
+	ret.PackageName = toks[0]
+	if len(toks) > 1 {
+		if toks[1] == "" {
+			return nil, errors.New(i18n.Tr("invalid empty tool version: '%s'", arg))
+		}
+		ret.Version = toks[1]
+	}
+
+	toks = strings.Split(ret.PackageName, ":")
+	if len(toks) != 2 {
+		return nil, errors.New(i18n.Tr("invalid item %s", arg))
+	}
+	if toks[0] == "" {
+		return nil, errors.New(i18n.Tr("invalid empty packager name '%s'", arg))
+	}
+	if toks[1] == "" {
+		return nil, errors.New(i18n.Tr("invalid empty tool name '%s'", arg))
+	}
+	ret.PackageName = toks[0]
+	ret.Architecture = toks[1]
+	return ret, nil
+}

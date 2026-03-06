@@ -174,6 +174,21 @@ func GetAvailablePorts(ctx context.Context, srv rpc.ArduinoCoreServiceServer) []
 	return f.Map(list.GetPorts(), (*rpc.DetectedPort).GetPort)
 }
 
+// GetInstalledTools is an helper function useful to autocomplete.
+// It returns a list of installed tools in the format packager:tool@version
+func GetInstalledTools(ctx context.Context, srv rpc.ArduinoCoreServiceServer) []string {
+	inst := instance.CreateAndInit(ctx, srv)
+	resp, err := srv.ToolList(ctx, &rpc.ToolListRequest{Instance: inst})
+	if err != nil {
+		return nil
+	}
+	var res []string
+	for _, tool := range resp.GetTools() {
+		res = append(res, tool.GetPackager()+":"+tool.GetName()+"@"+tool.GetVersion())
+	}
+	return res
+}
+
 // GetProfileLibraries is an helper function useful to autocomplete.
 // It returns a list of libraries present in the specified profile.
 func GetProfileLibraries(ctx context.Context, srv rpc.ArduinoCoreServiceServer, sketchPath *paths.Path, profile string) []string {

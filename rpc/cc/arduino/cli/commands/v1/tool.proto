@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package cc.arduino.cli.commands.v1;
+
+import "cc/arduino/cli/commands/v1/common.proto";
+
+option go_package = "github.com/arduino/arduino-cli/rpc/cc/arduino/cli/commands/v1;commands";
+
+message ToolInstallRequest {
+  // Arduino Core Service instance from the `Init` response.
+  Instance instance = 1;
+  // Vendor name of the tool's package (e.g., `arduino`).
+  string packager = 2;
+  // Tool name (e.g., `avr-gcc`).
+  string name = 3;
+  // Tool version to install (e.g., `7.3.0-atmel3.6.1-arduino7`).
+  // If empty, the latest available version will be installed.
+  string version = 4;
+  // Set to true to not run (eventual) post install scripts for trusted
+  // tools.
+  bool skip_post_install = 5;
+}
+
+message ToolInstallResponse {
+  message Result {
+    // Empty message, reserved for future expansion.
+  }
+  oneof message {
+    // Progress of the downloads of the tool files.
+    DownloadProgress progress = 1;
+    // Description of the current stage of the installation.
+    TaskProgress task_progress = 2;
+    // The installation result.
+    Result result = 3;
+  }
+}
+
+message ToolDownloadRequest {
+  // Arduino Core Service instance from the `Init` response.
+  Instance instance = 1;
+  // Vendor name of the tool's package (e.g., `arduino`).
+  string packager = 2;
+  // Tool name (e.g., `avr-gcc`).
+  string name = 3;
+  // Tool version to download (e.g., `7.3.0-atmel3.6.1-arduino7`).
+  // If empty, the latest available version will be downloaded.
+  string version = 4;
+}
+
+message ToolDownloadResponse {
+  message Result {
+    // Empty message, reserved for future expansion.
+  }
+  oneof message {
+    // Progress of the downloads of the tool files.
+    DownloadProgress progress = 1;
+    // The download result.
+    Result result = 2;
+  }
+}
+
+message ToolUninstallRequest {
+  // Arduino Core Service instance from the `Init` response.
+  Instance instance = 1;
+  // Vendor name of the tool's package (e.g., `arduino`).
+  string packager = 2;
+  // Tool name (e.g., `avr-gcc`).
+  string name = 3;
+  // Tool version to uninstall (e.g., `7.3.0-atmel3.6.1-arduino7`).
+  string version = 4;
+  // Set to true to not run (eventual) pre uninstall scripts for trusted
+  // tools.
+  bool skip_pre_uninstall = 5;
+}
+
+message ToolUninstallResponse {
+  message Result {
+    // Empty message, reserved for future expansion.
+  }
+  oneof message {
+    // Description of the current stage of the uninstall.
+    TaskProgress task_progress = 1;
+    // The uninstall result.
+    Result result = 2;
+  }
+}
+
+message ToolListRequest {
+  // Arduino Core Service instance from the `Init` response.
+  Instance instance = 1;
+}
+
+message ToolListResponse {
+  // The installed tools.
+  repeated InstalledTool tools = 1;
+}
+
+message InstalledTool {
+  // Vendor name of the tool's package (e.g., `arduino`).
+  string packager = 1;
+  // Tool name (e.g., `avr-gcc`).
+  string name = 2;
+  // Tool version (e.g., `7.3.0-atmel3.6.1-arduino7`).
+  string version = 3;
+  // Installation directory of the tool.
+  string install_dir = 4;
+}

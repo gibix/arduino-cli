@@ -38,6 +38,7 @@ import (
 	"github.com/arduino/arduino-cli/internal/cli/outdated"
 	"github.com/arduino/arduino-cli/internal/cli/profile"
 	"github.com/arduino/arduino-cli/internal/cli/sketch"
+	"github.com/arduino/arduino-cli/internal/cli/tool"
 	"github.com/arduino/arduino-cli/internal/cli/update"
 	"github.com/arduino/arduino-cli/internal/cli/updater"
 	"github.com/arduino/arduino-cli/internal/cli/upgrade"
@@ -156,6 +157,7 @@ func NewCommand(srv rpc.ArduinoCoreServiceServer) *cobra.Command {
 	cmd.AddCommand(monitor.NewCommand(srv))
 	cmd.AddCommand(outdated.NewCommand(srv))
 	cmd.AddCommand(sketch.NewCommand(srv))
+	cmd.AddCommand(tool.NewCommand(srv))
 	cmd.AddCommand(update.NewCommand(srv))
 	cmd.AddCommand(upgrade.NewCommand(srv))
 	cmd.AddCommand(upload.NewCommand(srv))
